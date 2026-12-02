@@ -242,6 +242,7 @@
     view = b.dataset.view;
     document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
     render();
+    refresh(); // always show fresh numbers (a PC may have just been activated)
   }));
 
   // ---------------------------------------------------------------- views
