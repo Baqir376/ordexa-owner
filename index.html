@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Ordexa · Owner dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e5a3a'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Georgia' fill='%23f3eee3' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bone: #f3eee3; --paper: #faf7f1; --ink: #0a0b0a; --muted: #5f5d57; --line: rgba(10, 11, 10, .1);
+    --emerald: #0e5a3a; --emerald-soft: #e3efe8; --brass: #b08d57; --amber: #b45309; --amber-soft: #fdf1e2;
+    --red: #b42318; --red-soft: #fdecea; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bone); color: var(--ink); font: 15px/1.5 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; letter-spacing: .02em; }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--emerald); }
+  .hidden { display: none !important; }
+
+  /* sign in */
+  .login { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+  .login-card { width: 400px; max-width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 34px; box-shadow: 0 40px 80px -40px rgba(10, 11, 10, .35); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--emerald); color: var(--bone); display: grid; place-items: center; font-family: "Instrument Serif", Georgia, serif; font-size: 20px; }
+  .login h1 { font-size: 34px; letter-spacing: -.03em; font-weight: 500; margin: 26px 0 6px; line-height: 1.05; }
+  .login p { color: var(--muted); margin: 0 0 22px; }
+  label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+  input, select, textarea { width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 11px 13px; font-weight: 500; outline: none; transition: border-color .2s, box-shadow .2s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--emerald); box-shadow: 0 0 0 4px rgba(14, 90, 58, .12); }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 18px; font-weight: 600; cursor: pointer; transition: transform .15s, background .2s, border-color .2s; white-space: nowrap; }
+  .btn:hover { border-color: rgba(10, 11, 10, .3); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.primary { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+  .btn.approve { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .btn.danger { color: var(--red); }
+  .btn.block { width: 100%; padding: 12px; }
+  .err { background: var(--red-soft); color: var(--red); border-radius: 11px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 14px; }
+
+  /* app */
+  header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px clamp(16px, 4vw, 44px); background: rgba(243, 238, 227, .85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 11.5px; text-transform: uppercase; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+  .who { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+  main { padding: 34px clamp(16px, 4vw, 44px) 80px; max-width: 1320px; margin: 0 auto; }
+  .hero { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+  .hero h1 { margin: 0; font-size: clamp(34px, 4.4vw, 56px); font-weight: 500; letter-spacing: -.045em; line-height: 1; }
+  .hero h1 .serif { color: var(--emerald); }
+  .kicker { font-size: 11.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .kpi { padding: 18px 20px; }
+  .kpi + .kpi { border-left: 1px solid var(--line); }
+  .kpi .k { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  .kpi .v { font-size: 36px; font-weight: 500; letter-spacing: -.04em; margin-top: 6px; }
+  .kpi.hot .v { color: var(--amber); }
+  .tabs { display: flex; gap: 6px; margin: 34px 0 18px; flex-wrap: wrap; align-items: center; }
+  .tab { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; color: var(--muted); }
+  .tab.active { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+  .tab .n { margin-left: 6px; opacity: .65; }
+  .spacer { flex: 1; }
+  .updated { font-size: 11.5px; color: var(--muted); }
+
+  .list { display: grid; gap: 14px; }
+  .req { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 22px; align-items: start; animation: rise .5s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  .req h3 { margin: 0; font-size: 21px; letter-spacing: -.02em; font-weight: 600; }
+  .code { display: inline-block; margin-top: 6px; font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 2px 8px; }
+  .msg { margin-top: 12px; color: var(--muted); font-size: 14px; white-space: pre-wrap; border-left: 2px solid var(--brass); padding-left: 12px; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+  .facts dt { color: var(--muted); font-size: 12px; text-transform: uppercase; padding-top: 2px; }
+  .facts dd { margin: 0; font-weight: 500; word-break: break-word; }
+  .actions { display: grid; gap: 10px; min-width: 230px; }
+  .actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .actions label { margin: 0; font-size: 11.5px; }
+  .actions select, .actions input { padding: 8px 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border-radius: 999px; padding: 4px 10px; }
+  .badge.pending { background: var(--amber-soft); color: var(--amber); }
+  .badge.approved, .badge.active { background: var(--emerald-soft); color: var(--emerald); }
+  .badge.rejected, .badge.suspended { background: var(--red-soft); color: var(--red); }
+  .note { font-size: 13px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  th, td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 600; background: rgba(10, 11, 10, .025); }
+  tr:last-child td { border-bottom: 0; }
+  td .sub { color: var(--muted); font-size: 12.5px; }
+  .empty { padding: 60px 20px; text-align: center; color: var(--muted); background: var(--paper); border: 1px dashed rgba(10, 11, 10, .2); border-radius: 20px; }
+  .empty .serif { font-size: 30px; color: var(--ink); display: block; margin-bottom: 6px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bone); border-radius: 999px; padding: 11px 20px; font-weight: 600; font-size: 14px; box-shadow: 0 20px 40px -16px rgba(0, 0, 0, .5); z-index: 20; animation: rise .3s ease both; }
+
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpi:nth-child(odd) { border-left: 0; }
+    .kpi { border-bottom: 1px solid var(--line); }
+    .req { grid-template-columns: 1fr; }
+    .table-wrap { overflow-x: auto; }
+    .who .name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- sign in -->
+<section id="login" class="login">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="brand"><span class="mark">O</span>Ordexa</div>
+    <h1>Owner <span class="serif">dashboard</span></h1>
+    <p>For the Ordexa team: approve the businesses that ask to use Ordexa.</p>
+    <div id="loginErr" class="err hidden"></div>
+    <label>Username <input name="username" autocomplete="username" required autofocus /></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+    <button class="btn primary block" id="loginBtn">Sign in</button>
+    <p class="mono" style="margin:18px 0 0;font-size:11px;color:var(--muted)" id="apiLabel"></p>
+  </form>
+</section>
+
+<!-- dashboard -->
+<section id="app" class="hidden">
+  <header class="top">
+    <div class="brand"><span class="mark">O</span>Ordexa <span class="pill mono" style="margin-left:10px"><span class="dot"></span>Owner</span></div>
+    <div class="who"><span class="name" id="who"></span><button class="btn" id="logout">Sign out</button></div>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <div class="kicker mono">[ Access control ]</div>
+        <h1>Who gets to use <span class="serif">Ordexa.</span></h1>
+      </div>
+      <button class="btn" id="refresh">Refresh</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi hot"><div class="k mono">Waiting for you</div><div class="v" id="kPending">–</div></div>
+      <div class="kpi"><div class="k mono">Businesses</div><div class="v" id="kBiz">–</div></div>
+      <div class="kpi"><div class="k mono">Active</div><div class="v" id="kActive">–</div></div>
+      <div class="kpi"><div class="k mono">Suspended</div><div class="v" id="kSusp">–</div></div>
+      <div class="kpi"><div class="k mono">Activated PCs</div><div class="v" id="kDev">–</div></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-view="pending">Requests<span class="n" id="nPending"></span></button>
+      <button class="tab" data-view="businesses">Businesses<span class="n" id="nBiz"></span></button>
+      <button class="tab" data-view="history">Decided</button>
+      <span class="spacer"></span>
+      <span class="updated mono" id="updated"></span>
+    </div>
+    <div id="view"></div>
+  </main>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const params = new URLSearchParams(location.search);
+  const local = /^(localhost|127\.)/.test(location.hostname);
+  const API = (local && params.get("api")) || "https://ordexa-api-d4x7.onrender.com";
+  const $ = (id) => document.getElementById(id);
+  let token = sessionStorage.getItem("ordexa.owner.token");
+  let view = "pending";
+  let data = { requests: [], businesses: [], overview: null };
+  $("apiLabel").textContent = "API · " + API.replace(/^https?:\/\//, "");
+
+  // ---------------------------------------------------------------- helpers (everything shown is text, never HTML)
+  function el(tag, props = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v;
+      else if (k === "on") for (const [e, f] of Object.entries(v)) n.addEventListener(e, f);
+      else if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) n.append(k instanceof Node ? k : String(k));
+    return n;
+  }
+  const when = (iso) => {
+    if (!iso) return "–";
+    const d = new Date(iso), s = (Date.now() - d) / 1000;
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  };
+  function toast(msg) {
+    const t = el("div", { class: "toast", role: "status" }, msg);
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+  async function api(method, path, body) {
+    const res = await fetch(API + path, {
+      method,
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (res.status === 401 && path !== "/api/v1/owner/login") { signOut(); throw new Error("Your session ended. Sign in again."); }
+    if (!res.ok) throw new Error((j.error && j.error.message) || ("HTTP " + res.status));
+    return j;
+  }
+
+  // ---------------------------------------------------------------- sign in / out
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target), btn = $("loginBtn");
+    btn.disabled = true; btn.textContent = "Signing in… (the server may take ~40 s to wake up)";
+    $("loginErr").classList.add("hidden");
+    try {
+      const r = await api("POST", "/api/v1/owner/login", { username: f.get("username"), password: f.get("password") });
+      token = r.access_token;
+      sessionStorage.setItem("ordexa.owner.token", token);
+      sessionStorage.setItem("ordexa.owner.name", r.owner.full_name);
+      start();
+    } catch (err) {
+      $("loginErr").textContent = err.message; $("loginErr").classList.remove("hidden");
+    } finally { btn.disabled = false; btn.textContent = "Sign in"; }
+  });
+  function signOut() {
+    token = null; sessionStorage.removeItem("ordexa.owner.token");
+    $("app").classList.add("hidden"); $("login").classList.remove("hidden");
+  }
+  $("logout").addEventListener("click", signOut);
+
+  // ---------------------------------------------------------------- data
+  async function load() {
+    const [overview, requests, businesses] = await Promise.all([
+      api("GET", "/api/v1/owner/overview"), api("GET", "/api/v1/owner/requests"), api("GET", "/api/v1/owner/businesses"),
+    ]);
+    data = { overview, requests, businesses };
+    $("kPending").textContent = overview.pending; $("kBiz").textContent = overview.businesses;
+    $("kActive").textContent = overview.active; $("kSusp").textContent = overview.suspended; $("kDev").textContent = overview.devices;
+    $("nPending").textContent = overview.pending ? String(overview.pending) : "";
+    $("nBiz").textContent = String(overview.businesses);
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
+    document.title = (overview.pending ? "(" + overview.pending + ") " : "") + "Ordexa · Owner dashboard";
+    render();
+  }
+  async function refresh() { try { await load(); } catch (e) { toast(e.message); } }
+  $("refresh").addEventListener("click", refresh);
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+    view = b.dataset.view;
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
+    render();
+  }));
+
+  // ---------------------------------------------------------------- views
+  function render() {
+    const v = $("view"); v.replaceChildren();
+    if (view === "pending") {
+      const rows = data.requests.filter((r) => r.status === "pending");
+      v.append(rows.length ? el("div", { class: "list" }, rows.map(requestCard))
+        : el("div", { class: "empty" }, el("span", { class: "serif" }, "All clear."), "No business is waiting. New requests from the Windows app appear here."));
+    } else if (view === "history") {
+      const rows = data.requests.filter((r) => r.status !== "pending");
+      v.append(rows.length ? el("div", { class: "list" }, rows.map(requestCard))
+        : el("div", { class: "empty" }, el("span", { class: "serif" }, "Nothing yet."), "Approved and rejected requests are kept here."));
+    } else {
+      v.append(businessTable());
+    }
+  }
+
+  function requestCard(r) {
+    const facts = el("dl", { class: "facts" },
+      el("dt", { class: "mono" }, "Owner"), el("dd", {}, r.owner_name),
+      el("dt", { class: "mono" }, "Phone"), el("dd", {}, r.phone, " · ",
+        el("a", { href: "https://wa.me/" + String(r.phone).replace(/[^0-9]/g, ""), target: "_blank", rel: "noopener" }, "WhatsApp")),
+      el("dt", { class: "mono" }, "City"), el("dd", {}, r.city || "–"),
+      el("dt", { class: "mono" }, "Email"), el("dd", {}, r.email || "–"),
+      el("dt", { class: "mono" }, "Asked"), el("dd", {}, when(r.created_at)),
+    );
+    const left = el("div", {},
+      el("span", { class: "badge " + r.status }, r.status),
+      el("h3", { style: "margin-top:10px" }, r.business_name),
+      el("span", { class: "code mono" }, "code: " + r.business_code + " · admin: " + r.admin_username),
+      r.message ? el("div", { class: "msg" }, r.message) : null,
+    );
+    let actions;
+    if (r.status === "pending") {
+      const plan = el("select", {}, ["basic", "advance", "plus"].map((p) => el("option", { value: p }, p)));
+      const devices = el("input", { type: "number", min: "1", max: "50", value: "2" });
+      const note = el("input", { placeholder: "Reason (shown to them if rejected)", maxlength: "500" });
+      const approve = el("button", { class: "btn approve", on: { click: async () => {
+        approve.disabled = true;
+        try {
+          await api("POST", "/api/v1/owner/requests/" + r.id + "/approve", { plan: plan.value, max_devices: Number(devices.value) || 2 });
+          toast("Approved " + r.business_name + ". They can sign in now.");
+          await load();
+        } catch (e) { toast(e.message); approve.disabled = false; }
+      } } }, "Approve");
+      const reject = el("button", { class: "btn danger", on: { click: async () => {
+        reject.disabled = true;
+        try {
+          await api("POST", "/api/v1/owner/requests/" + r.id + "/reject", { note: note.value || null });
+          toast("Rejected " + r.business_name + ".");
+          await load();
+        } catch (e) { toast(e.message); reject.disabled = false; }
+      } } }, "Reject");
+      actions = el("div", { class: "actions" },
+        el("div", { class: "row" }, el("label", {}, "Plan", plan), el("label", {}, "PCs", devices)),
+        approve, note, reject);
+    } else {
+      actions = el("div", { class: "actions note" },
+        (r.status === "approved" ? "Approved " : "Rejected ") + when(r.decided_at),
+        r.decision_note ? el("div", {}, "Reason: " + r.decision_note) : null);
+    }
+    return el("article", { class: "req" }, left, facts, actions);
+  }
+
+  function businessTable() {
+    if (!data.businesses.length) return el("div", { class: "empty" }, el("span", { class: "serif" }, "No businesses yet."), "");
+    const head = el("tr", {}, ["Business", "Status", "Plan", "PCs", "Users", "Last sync", "Joined", ""].map((h) => el("th", { class: "mono" }, h)));
+    const rows = data.businesses.map((b) => {
+      const suspended = b.status === "suspended";
+      const btn = el("button", { class: "btn " + (suspended ? "approve" : "danger"), on: { click: async () => {
+        btn.disabled = true;
+        try {
+          await api("POST", "/api/v1/owner/businesses/" + b.id + "/status", { status: suspended ? "active" : "suspended" });
+          toast((suspended ? "Restored " : "Suspended ") + b.name + ".");
+          await load();
+        } catch (e) { toast(e.message); btn.disabled = false; }
+      } } }, suspended ? "Restore" : "Suspend");
+      return el("tr", {},
+        el("td", {}, el("div", { style: "font-weight:600" }, b.name), el("div", { class: "sub mono" }, b.code + (b.phone ? " · " + b.phone : ""))),
+        el("td", {}, el("span", { class: "badge " + b.status }, b.status)),
+        el("td", {}, b.plan),
+        el("td", { class: "mono" }, b.devices + " / " + b.max_devices),
+        el("td", { class: "mono" }, b.users),
+        el("td", {}, when(b.last_sync_at)),
+        el("td", {}, when(b.created_at)),
+        el("td", { style: "text-align:right" }, btn));
+    });
+    return el("div", { class: "table-wrap" }, el("table", {}, el("thead", {}, head), el("tbody", {}, rows)));
+  }
+
+  // ---------------------------------------------------------------- start
+  let timer = null;
+  async function start() {
+    $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+    $("who").textContent = sessionStorage.getItem("ordexa.owner.name") || "";
+    await refresh();
+    clearInterval(timer); timer = setInterval(() => token && refresh(), 30000);
+  }
+  if (token) start();
+})();
+</script>
+</body>
+</html>
